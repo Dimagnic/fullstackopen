@@ -1,6 +1,19 @@
 import { useState, useEffect } from 'react'
 import personService from './services/persons'
 
+const Notification = (props) => {
+  // sin mensaje no se muestra nada
+  if (props.message === null) {
+    return null
+  }
+
+  return (
+    <div className="notification">
+      {props.message}
+    </div>
+  )
+}
+
 const Filter = (props) => {
   return (
     <div>
@@ -53,6 +66,7 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+  const [message, setMessage] = useState(null)
 
   // pide las personas al servidor una sola vez, al cargar la página
   useEffect(() => {
@@ -62,6 +76,14 @@ const App = () => {
         setPersons(initialPersons)
       })
   }, [])
+
+  // muestra el mensaje y lo quita después de 5 segundos
+  const showMessage = (text) => {
+    setMessage(text)
+    setTimeout(() => {
+      setMessage(null)
+    }, 5000)
+  }
 
   // guarda en newName lo que se va escribiendo en el campo name
   const handleNameChange = (event) => {
@@ -105,6 +127,7 @@ const App = () => {
           setPersons(persons.map(person =>
             person.id === existingPerson.id ? returnedPerson : person
           ))
+          showMessage(`Updated ${returnedPerson.name}`)
           setNewName('')
           setNewNumber('')
         })
@@ -124,6 +147,7 @@ const App = () => {
       .then(returnedPerson => {
         // returnedPerson es la persona ya guardada, con su id
         setPersons(persons.concat(returnedPerson))
+        showMessage(`Added ${returnedPerson.name}`)
         setNewName('')
         setNewNumber('')
       })
@@ -152,6 +176,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={message} />
       <Filter value={filter} onChange={handleFilterChange} />
       <h3>Add a new</h3>
       <PersonForm
