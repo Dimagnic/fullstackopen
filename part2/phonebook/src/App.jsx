@@ -82,11 +82,33 @@ const App = () => {
     // evita que la página se recargue al enviar el formulario
     event.preventDefault()
 
-    // true si ya hay alguien con ese mismo nombre
-    const alreadyExists = persons.some(person => person.name === newName)
+    // la persona que ya tiene ese nombre, o undefined si no hay ninguna
+    const existingPerson = persons.find(person => person.name === newName)
 
-    if (alreadyExists) {
-      alert(`${newName} is already added to phonebook`)
+    if (existingPerson) {
+      const confirmed = window.confirm(
+        `${newName} is already added to phonebook, replace the old number with a new one?`
+      )
+
+      // si el usuario cancela, no se hace nada
+      if (!confirmed) {
+        return
+      }
+
+      // copia de la persona con el número nuevo, sin modificar la original
+      const changedPerson = { ...existingPerson, number: newNumber }
+
+      // actualiza en el servidor y, cuando responde, la reemplaza en el estado
+      personService
+        .update(existingPerson.id, changedPerson)
+        .then(returnedPerson => {
+          setPersons(persons.map(person =>
+            person.id === existingPerson.id ? returnedPerson : person
+          ))
+          setNewName('')
+          setNewNumber('')
+        })
+
       return
     }
 
