@@ -15,6 +15,14 @@ const App = () => {
     // evita que la página se recargue al enviar el formulario
     event.preventDefault()
 
+    // true si ya hay alguien con ese mismo nombre
+    const alreadyExists = persons.some(person => person.name === newName)
+
+    if (alreadyExists) {
+      alert(`${newName} is already added to phonebook`)
+      return
+    }
+
     const personObject = { name: newName }
 
     // concat devuelve un arreglo nuevo, no modifica persons
