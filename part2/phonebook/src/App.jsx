@@ -7,9 +7,10 @@ const Notification = (props) => {
     return null
   }
 
+  // type es 'notification' o 'error', y coincide con la clase del CSS
   return (
-    <div className="notification">
-      {props.message}
+    <div className={props.message.type}>
+      {props.message.text}
     </div>
   )
 }
@@ -78,8 +79,9 @@ const App = () => {
   }, [])
 
   // muestra el mensaje y lo quita después de 5 segundos
-  const showMessage = (text) => {
-    setMessage(text)
+  // si no se indica el tipo, es un mensaje de éxito
+  const showMessage = (text, type = 'notification') => {
+    setMessage({ text, type })
     setTimeout(() => {
       setMessage(null)
     }, 5000)
@@ -130,6 +132,15 @@ const App = () => {
           showMessage(`Updated ${returnedPerson.name}`)
           setNewName('')
           setNewNumber('')
+        })
+        .catch(() => {
+          // la petición falló: esa persona ya no existe en el servidor
+          showMessage(
+            `Information of ${existingPerson.name} has already been removed from server`,
+            'error'
+          )
+          // se quita también de la lista, porque ya no existe
+          setPersons(persons.filter(person => person.id !== existingPerson.id))
         })
 
       return
