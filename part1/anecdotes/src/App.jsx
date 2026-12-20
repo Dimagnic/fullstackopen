@@ -14,15 +14,27 @@ const App = () => {
 
   const [selected, setSelected] = useState(0)
 
+  // un contador de votos por anécdota, todos empiezan en 0
+  const [votes, setVotes] = useState(new Array(anecdotes.length).fill(0))
+
   // elige una posición al azar entre 0 y la última anécdota
   const nextAnecdote = () => {
     const random = Math.floor(Math.random() * anecdotes.length)
     setSelected(random)
   }
 
+  // copia el arreglo, suma 1 en la copia y guarda la copia
+  const vote = () => {
+    const copy = [...votes]
+    copy[selected] += 1
+    setVotes(copy)
+  }
+
   return (
     <div>
       <p>{anecdotes[selected]}</p>
+      <p>has {votes[selected]} votes</p>
+      <button onClick={vote}>vote</button>
       <button onClick={nextAnecdote}>next anecdote</button>
     </div>
   )
