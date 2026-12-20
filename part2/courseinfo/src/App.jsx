@@ -20,11 +20,26 @@ const Content = (props) => {
   )
 }
 
+const Total = (props) => {
+  // recorre las partes y va sumando sus ejercicios
+  let total = 0
+  props.parts.forEach(part => {
+    total += part.exercises
+  })
+
+  return (
+    <p>
+      <b>total of {total} exercises</b>
+    </p>
+  )
+}
+
 const Course = (props) => {
   return (
     <div>
       <Header course={props.course} />
       <Content parts={props.course.parts} />
+      <Total parts={props.course.parts} />
     </div>
   )
 }
