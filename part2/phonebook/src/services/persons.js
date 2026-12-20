@@ -1,0 +1,17 @@
+import axios from 'axios'
+
+const baseUrl = 'http://localhost:3001/persons'
+
+// pide todas las personas y devuelve solo los datos
+const getAll = () => {
+  const request = axios.get(baseUrl)
+  return request.then(response => response.data)
+}
+
+// guarda una persona nueva y devuelve la que creó el servidor, con su id
+const create = (newObject) => {
+  const request = axios.post(baseUrl, newObject)
+  return request.then(response => response.data)
+}
+
+export default { getAll, create }
