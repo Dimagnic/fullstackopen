@@ -28,7 +28,8 @@ const PersonForm = (props) => {
 const Person = (props) => {
   return (
     <p>
-      {props.person.name} {props.person.number}
+      {props.person.name} {props.person.number}{' '}
+      <button onClick={() => props.deletePerson(props.person)}>delete</button>
     </p>
   )
 }
@@ -37,7 +38,11 @@ const Persons = (props) => {
   return (
     <div>
       {props.persons.map(person =>
-        <Person key={person.id} person={person} />
+        <Person
+          key={person.id}
+          person={person}
+          deletePerson={props.deletePerson}
+        />
       )}
     </div>
   )
@@ -102,6 +107,21 @@ const App = () => {
       })
   }
 
+  const deletePerson = (person) => {
+    // si el usuario cancela, no se hace nada
+    if (!window.confirm(`Delete ${person.name}?`)) {
+      return
+    }
+
+    // borra en el servidor y, cuando responde, la quita del estado
+    personService
+      .remove(person.id)
+      .then(() => {
+        // se queda con todas las personas que no tienen ese id
+        setPersons(persons.filter(p => p.id !== person.id))
+      })
+  }
+
   // solo las personas cuyo nombre contiene el texto del filtro, sin importar mayúsculas
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(filter.toLowerCase())
@@ -120,7 +140,7 @@ const App = () => {
         handleNumberChange={handleNumberChange}
       />
       <h3>Numbers</h3>
-      <Persons persons={personsToShow} />
+      <Persons persons={personsToShow} deletePerson={deletePerson} />
     </div>
   )
 }
