@@ -14,9 +14,16 @@ const App = () => {
 
   const [selected, setSelected] = useState(0)
 
+  // elige una posición al azar entre 0 y la última anécdota
+  const nextAnecdote = () => {
+    const random = Math.floor(Math.random() * anecdotes.length)
+    setSelected(random)
+  }
+
   return (
     <div>
-      {anecdotes[selected]}
+      <p>{anecdotes[selected]}</p>
+      <button onClick={nextAnecdote}>next anecdote</button>
     </div>
   )
 }
