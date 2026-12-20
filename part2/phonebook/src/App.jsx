@@ -1,78 +1,3 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
-
-const Filter = (props) => {
-  return (
-    <div>
-      filter shown with <input value={props.value} onChange={props.onChange} />
-    </div>
-  )
-}
-
-const PersonForm = (props) => {
-  return (
-    <form onSubmit={props.onSubmit}>
-      <div>
-        name: <input value={props.newName} onChange={props.handleNameChange} />
-      </div>
-      <div>
-        number: <input value={props.newNumber} onChange={props.handleNumberChange} />
-      </div>
-      <div>
-        <button type="submit">add</button>
-      </div>
-    </form>
-  )
-}
-
-const Person = (props) => {
-  return (
-    <p>
-      {props.person.name} {props.person.number}
-    </p>
-  )
-}
-
-const Persons = (props) => {
-  return (
-    <div>
-      {props.persons.map(person =>
-        <Person key={person.id} person={person} />
-      )}
-    </div>
-  )
-}
-
-const App = () => {
-  const [persons, setPersons] = useState([])
-  const [newName, setNewName] = useState('')
-  const [newNumber, setNewNumber] = useState('')
-  const [filter, setFilter] = useState('')
-
-  // pide las personas al servidor una sola vez, al cargar la página
-  useEffect(() => {
-    axios
-      .get('http://localhost:3001/persons')
-      .then(response => {
-        setPersons(response.data)
-      })
-  }, [])
-
-  // guarda en newName lo que se va escribiendo en el campo name
-  const handleNameChange = (event) => {
-    setNewName(event.target.value)
-  }
-
-  // guarda en newNumber lo que se va escribiendo en el campo number
-  const handleNumberChange = (event) => {
-    setNewNumber(event.target.value)
-  }
-
-  // guarda en filter lo que se va escribiendo en el buscador
-  const handleFilterChange = (event) => {
-    setFilter(event.target.value)
-  }
-
   const addPerson = (event) => {
     // evita que la página se recargue al enviar el formulario
     event.preventDefault()
@@ -85,39 +10,19 @@ const App = () => {
       return
     }
 
+    // ya no lleva id: el servidor lo genera
     const personObject = {
       name: newName,
-      number: newNumber,
-      id: persons.length + 1
+      number: newNumber
     }
 
-    // concat devuelve un arreglo nuevo, no modifica persons
-    setPersons(persons.concat(personObject))
-    setNewName('')
-    setNewNumber('')
+    // manda la persona al servidor y, cuando responde, la agrega al estado
+    axios
+      .post('http://localhost:3001/persons', personObject)
+      .then(response => {
+        // response.data es la persona ya guardada, con su id
+        setPersons(persons.concat(response.data))
+        setNewName('')
+        setNewNumber('')
+      })
   }
-
-  // solo las personas cuyo nombre contiene el texto del filtro, sin importar mayúsculas
-  const personsToShow = persons.filter(person =>
-    person.name.toLowerCase().includes(filter.toLowerCase())
-  )
-
-  return (
-    <div>
-      <h2>Phonebook</h2>
-      <Filter value={filter} onChange={handleFilterChange} />
-      <h3>Add a new</h3>
-      <PersonForm
-        onSubmit={addPerson}
-        newName={newName}
-        handleNameChange={handleNameChange}
-        newNumber={newNumber}
-        handleNumberChange={handleNumberChange}
-      />
-      <h3>Numbers</h3>
-      <Persons persons={personsToShow} />
-    </div>
-  )
-}
-
-export default App
