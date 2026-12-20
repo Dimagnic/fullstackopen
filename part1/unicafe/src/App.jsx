@@ -1,5 +1,21 @@
 import { useState } from 'react'
 
+const Button = (props) => {
+  return (
+    <button onClick={props.onClick}>
+      {props.text}
+    </button>
+  )
+}
+
+const StatisticLine = (props) => {
+  return (
+    <p>
+      {props.text} {props.value}
+    </p>
+  )
+}
+
 const Statistics = (props) => {
   const all = props.good + props.neutral + props.bad
 
@@ -19,12 +35,12 @@ const Statistics = (props) => {
     <div>
       <h1>statistics</h1>
 
-      <p>good {props.good}</p>
-      <p>neutral {props.neutral}</p>
-      <p>bad {props.bad}</p>
-      <p>all {all}</p>
-      <p>average {average}</p>
-      <p>positive {positive} %</p>
+      <StatisticLine text="good" value={props.good} />
+      <StatisticLine text="neutral" value={props.neutral} />
+      <StatisticLine text="bad" value={props.bad} />
+      <StatisticLine text="all" value={all} />
+      <StatisticLine text="average" value={average} />
+      <StatisticLine text="positive" value={positive + ' %'} />
     </div>
   )
 }
@@ -39,17 +55,20 @@ const App = () => {
     <div>
       <h1>give feedback</h1>
 
-      <button onClick={() => setGood(good + 1)}>
-        good
-      </button>
+      <Button
+        onClick={() => setGood(good + 1)}
+        text="good"
+      />
 
-      <button onClick={() => setNeutral(neutral + 1)}>
-        neutral
-      </button>
+      <Button
+        onClick={() => setNeutral(neutral + 1)}
+        text="neutral"
+      />
 
-      <button onClick={() => setBad(bad + 1)}>
-        bad
-      </button>
+      <Button
+        onClick={() => setBad(bad + 1)}
+        text="bad"
+      />
 
       <Statistics
         good={good}
