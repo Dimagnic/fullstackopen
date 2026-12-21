@@ -38,6 +38,20 @@ app.get('/info', (request, response) => {
   `)
 })
 
+// responde una sola persona, buscada por su id
+app.get('/api/persons/:id', (request, response) => {
+  // el id llega en la dirección, como texto
+  const id = request.params.id
+  const person = persons.find(person => person.id === id)
+
+  if (person) {
+    response.json(person)
+  } else {
+    // no hay nadie con ese id
+    response.status(404).end()
+  }
+})
+
 const PORT = 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
