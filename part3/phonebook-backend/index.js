@@ -1,8 +1,17 @@
 const express = require('express')
+const morgan = require('morgan')
 const app = express()
 
 // permite leer el JSON que llega en las peticiones (queda en request.body)
 app.use(express.json())
+
+// token propio: devuelve como texto los datos que llegan en la petición
+morgan.token('body', (request, response) => {
+  return JSON.stringify(request.body)
+})
+
+// escribe cada petición en la consola: el formato tiny, más el body al final
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
 // la lista de personas; por ahora vive en el código del servidor
 let persons = [
