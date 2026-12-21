@@ -109,6 +109,29 @@ app.post('/api/persons', (request, response) => {
   })
 })
 
+// cambia el nombre y el número de la persona con ese id
+app.put('/api/persons/:id', (request, response, next) => {
+  const { name, number } = request.body
+
+  Person.findById(request.params.id)
+    .then(person => {
+      // no hay nadie con ese id
+      if (!person) {
+        return response.status(404).end()
+      }
+
+      person.name = name
+      person.number = number
+
+      // guarda los cambios y responde la persona ya actualizada
+      return person.save().then(updatedPerson => {
+        response.json(updatedPerson)
+      })
+    })
+    // si algo falla, el error se pasa al manejador de errores
+    .catch(error => next(error))
+})
+
 // responde 404 cuando se pide una dirección que no coincide con ninguna ruta
 const unknownEndpoint = (request, response) => {
   response.status(404).send({ error: 'unknown endpoint' })
