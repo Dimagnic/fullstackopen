@@ -27,7 +27,19 @@ const personSchema = new mongoose.Schema({
     minLength: 3,
     required: true,
   },
-  number: String,
+  // el número es obligatorio, de al menos 8 caracteres y con el formato correcto
+  number: {
+    type: String,
+    minLength: 8,
+    required: true,
+    validate: {
+      // de principio a fin: 2 o 3 dígitos, un guion y uno o más dígitos
+      validator: (value) => {
+        return /^\d{2,3}-\d+$/.test(value)
+      },
+      message: props => `${props.value} is not a valid phone number`
+    },
+  },
 })
 
 // al convertir una persona a JSON: _id pasa a ser id (como texto) y se quitan _id y __v

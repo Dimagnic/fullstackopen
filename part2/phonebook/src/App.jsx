@@ -133,14 +133,22 @@ const App = () => {
           setNewName('')
           setNewNumber('')
         })
-        .catch(() => {
-          // la petición falló: esa persona ya no existe en el servidor
-          showMessage(
-            `Information of ${existingPerson.name} has already been removed from server`,
-            'error'
-          )
-          // se quita también de la lista, porque ya no existe
-          setPersons(persons.filter(person => person.id !== existingPerson.id))
+        .catch(error => {
+          if (error.response && error.response.status === 404) {
+            // 404: esa persona ya no existe en el servidor
+            showMessage(
+              `Information of ${existingPerson.name} has already been removed from server`,
+              'error'
+            )
+            // se quita también de la lista, porque ya no existe
+            setPersons(persons.filter(person => person.id !== existingPerson.id))
+          } else if (error.response) {
+            // otro error, como un número inválido: se muestra el mensaje del servidor
+            showMessage(error.response.data.error, 'error')
+          } else {
+            // el servidor no respondió
+            showMessage('Could not reach the server', 'error')
+          }
         })
 
       return
