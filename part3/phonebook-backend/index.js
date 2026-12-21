@@ -48,11 +48,6 @@ let persons = [
   }
 ]
 
-// genera un id al azar, como texto; el rango es grande para que casi nunca se repita
-const generateId = () => {
-  return String(Math.floor(Math.random() * 1000000000))
-}
-
 // responde la lista completa, leída de la base de datos
 app.get('/api/persons', (request, response) => {
   Person.find({}).then(persons => {
@@ -92,7 +87,7 @@ app.delete('/api/persons/:id', (request, response) => {
   response.status(204).end()
 })
 
-// agrega una persona nueva con los datos que llegan en la petición
+// guarda en la base de datos una persona nueva con los datos que llegan en la petición
 app.post('/api/persons', (request, response) => {
   const body = request.body
 
@@ -101,23 +96,16 @@ app.post('/api/persons', (request, response) => {
     return response.status(400).json({ error: 'name or number missing' })
   }
 
-  // true si ya hay alguien con ese mismo nombre
-  const alreadyExists = persons.some(person => person.name === body.name)
-
-  if (alreadyExists) {
-    return response.status(400).json({ error: 'name must be unique' })
-  }
-
-  const person = {
-    id: generateId(),
+  // no lleva id: MongoDB lo pone al guardar
+  const person = new Person({
     name: body.name,
-    number: body.number
-  }
+    number: body.number,
+  })
 
-  persons = persons.concat(person)
-
-  // responde la persona creada, ya con su id
-  response.json(person)
+  // responde la persona guardada, ya con su id
+  person.save().then(savedPerson => {
+    response.json(savedPerson)
+  })
 })
 
 // en internet el servicio asigna el puerto; en tu computadora se usa el 3001
