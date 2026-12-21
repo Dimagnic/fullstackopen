@@ -84,7 +84,7 @@ app.delete('/api/persons/:id', (request, response, next) => {
       // 204: se hizo, y no hay contenido que devolver
       response.status(204).end()
     })
-    // si algo falla, el error se pasa al manejador de errores (ejercicio 3.16)
+    // si algo falla, el error se pasa al manejador de errores
     .catch(error => next(error))
 })
 
@@ -108,6 +108,29 @@ app.post('/api/persons', (request, response) => {
     response.json(savedPerson)
   })
 })
+
+// responde 404 cuando se pide una dirección que no coincide con ninguna ruta
+const unknownEndpoint = (request, response) => {
+  response.status(404).send({ error: 'unknown endpoint' })
+}
+
+app.use(unknownEndpoint)
+
+// atrapa los errores que las rutas pasan con next(error)
+const errorHandler = (error, request, response, next) => {
+  console.error(error.message)
+
+  // el id no tiene el formato que usa MongoDB
+  if (error.name === 'CastError') {
+    return response.status(400).send({ error: 'malformatted id' })
+  }
+
+  // cualquier otro error se le deja al manejador de Express
+  next(error)
+}
+
+// va al final, después de todas las rutas y de unknownEndpoint
+app.use(errorHandler)
 
 // en internet el servicio asigna el puerto; en tu computadora se usa el 3001
 const PORT = process.env.PORT || 3001
