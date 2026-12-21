@@ -1,6 +1,9 @@
 const express = require('express')
 const app = express()
 
+// permite leer el JSON que llega en las peticiones (queda en request.body)
+app.use(express.json())
+
 // la lista de personas; por ahora vive en el código del servidor
 let persons = [
   {
@@ -24,6 +27,11 @@ let persons = [
     number: '39-23-6423122'
   }
 ]
+
+// genera un id al azar, como texto; el rango es grande para que casi nunca se repita
+const generateId = () => {
+  return String(Math.floor(Math.random() * 1000000000))
+}
 
 // responde la lista completa en formato JSON
 app.get('/api/persons', (request, response) => {
@@ -60,6 +68,22 @@ app.delete('/api/persons/:id', (request, response) => {
 
   // 204: se hizo, y no hay contenido que devolver
   response.status(204).end()
+})
+
+// agrega una persona nueva con los datos que llegan en la petición
+app.post('/api/persons', (request, response) => {
+  const body = request.body
+
+  const person = {
+    id: generateId(),
+    name: body.name,
+    number: body.number
+  }
+
+  persons = persons.concat(person)
+
+  // responde la persona creada, ya con su id
+  response.json(person)
 })
 
 const PORT = 3001
