@@ -6,6 +6,9 @@ const app = express()
 // permite que el frontend, que corre en otro puerto, le hable a este servidor
 app.use(cors())
 
+// sirve los archivos del frontend ya construido, que están en la carpeta dist
+app.use(express.static('dist'))
+
 // permite leer el JSON que llega en las peticiones (queda en request.body)
 app.use(express.json())
 

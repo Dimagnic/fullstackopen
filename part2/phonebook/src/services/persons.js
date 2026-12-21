@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const baseUrl = 'http://localhost:3001/api/persons'
+// dirección relativa: se le pide al mismo servidor que entregó la página
+const baseUrl = '/api/persons'
 
 // pide todas las personas y devuelve solo los datos
 const getAll = () => {
