@@ -1,12 +1,16 @@
+// carga las variables del archivo .env; va primero para que el modelo ya las encuentre
+require('dotenv').config()
+
 const express = require('express')
 const morgan = require('morgan')
 const cors = require('cors')
+const Person = require('./models/person')
 const app = express()
 
 // permite que el frontend, que corre en otro puerto, le hable a este servidor
 app.use(cors())
 
-// sirve los archivos del frontend ya construido, que están en la carpeta dist
+// entrega los archivos del frontend que están en la carpeta dist
 app.use(express.static('dist'))
 
 // permite leer el JSON que llega en las peticiones (queda en request.body)
@@ -20,7 +24,7 @@ morgan.token('body', (request, response) => {
 // escribe cada petición en la consola: el formato tiny, más el body al final
 app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
-// la lista de personas; por ahora vive en el código del servidor
+// la lista vieja; las rutas que todavía no usan la base de datos la siguen usando
 let persons = [
   {
     id: '1',
@@ -49,9 +53,11 @@ const generateId = () => {
   return String(Math.floor(Math.random() * 1000000000))
 }
 
-// responde la lista completa en formato JSON
+// responde la lista completa, leída de la base de datos
 app.get('/api/persons', (request, response) => {
-  response.json(persons)
+  Person.find({}).then(persons => {
+    response.json(persons)
+  })
 })
 
 // muestra cuántas personas hay y la fecha y hora de la petición
