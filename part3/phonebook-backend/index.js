@@ -24,30 +24,6 @@ morgan.token('body', (request, response) => {
 // escribe cada petición en la consola: el formato tiny, más el body al final
 app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
-// la lista vieja; las rutas que todavía no usan la base de datos la siguen usando
-let persons = [
-  {
-    id: '1',
-    name: 'Arto Hellas',
-    number: '040-123456'
-  },
-  {
-    id: '2',
-    name: 'Ada Lovelace',
-    number: '39-44-5323523'
-  },
-  {
-    id: '3',
-    name: 'Dan Abramov',
-    number: '12-43-234345'
-  },
-  {
-    id: '4',
-    name: 'Mary Poppendieck',
-    number: '39-23-6423122'
-  }
-]
-
 // responde la lista completa, leída de la base de datos
 app.get('/api/persons', (request, response) => {
   Person.find({}).then(persons => {
@@ -55,26 +31,32 @@ app.get('/api/persons', (request, response) => {
   })
 })
 
-// muestra cuántas personas hay y la fecha y hora de la petición
-app.get('/info', (request, response) => {
-  response.send(`
-    <p>Phonebook has info for ${persons.length} people</p>
-    <p>${new Date()}</p>
-  `)
+// muestra cuántas personas hay en la base de datos y la fecha y hora de la petición
+app.get('/info', (request, response, next) => {
+  Person.countDocuments({})
+    .then(count => {
+      response.send(`
+        <p>Phonebook has info for ${count} people</p>
+        <p>${new Date()}</p>
+      `)
+    })
+    // si algo falla, el error se pasa al manejador de errores
+    .catch(error => next(error))
 })
 
-// responde una sola persona, buscada por su id
-app.get('/api/persons/:id', (request, response) => {
-  // el id llega en la dirección, como texto
-  const id = request.params.id
-  const person = persons.find(person => person.id === id)
-
-  if (person) {
-    response.json(person)
-  } else {
-    // no hay nadie con ese id
-    response.status(404).end()
-  }
+// responde una sola persona, buscada en la base de datos por su id
+app.get('/api/persons/:id', (request, response, next) => {
+  Person.findById(request.params.id)
+    .then(person => {
+      if (person) {
+        response.json(person)
+      } else {
+        // no hay nadie con ese id
+        response.status(404).end()
+      }
+    })
+    // si algo falla, el error se pasa al manejador de errores
+    .catch(error => next(error))
 })
 
 // borra de la base de datos a la persona con ese id
