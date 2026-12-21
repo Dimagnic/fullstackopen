@@ -17,7 +17,7 @@ app.use(express.static('dist'))
 app.use(express.json())
 
 // token propio: devuelve como texto los datos que llegan en la petición
-morgan.token('body', (request, response) => {
+morgan.token('body', (request) => {
   return JSON.stringify(request.body)
 })
 
@@ -62,7 +62,7 @@ app.get('/api/persons/:id', (request, response, next) => {
 // borra de la base de datos a la persona con ese id
 app.delete('/api/persons/:id', (request, response, next) => {
   Person.findByIdAndDelete(request.params.id)
-    .then(result => {
+    .then(() => {
       // 204: se hizo, y no hay contenido que devolver
       response.status(204).end()
     })
