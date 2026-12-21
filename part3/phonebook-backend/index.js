@@ -52,6 +52,16 @@ app.get('/api/persons/:id', (request, response) => {
   }
 })
 
+// borra a la persona con ese id
+app.delete('/api/persons/:id', (request, response) => {
+  const id = request.params.id
+  // la lista se queda con todas las personas menos la de ese id
+  persons = persons.filter(person => person.id !== id)
+
+  // 204: se hizo, y no hay contenido que devolver
+  response.status(204).end()
+})
+
 const PORT = 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
