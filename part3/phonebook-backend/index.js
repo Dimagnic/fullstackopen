@@ -77,14 +77,15 @@ app.get('/api/persons/:id', (request, response) => {
   }
 })
 
-// borra a la persona con ese id
-app.delete('/api/persons/:id', (request, response) => {
-  const id = request.params.id
-  // la lista se queda con todas las personas menos la de ese id
-  persons = persons.filter(person => person.id !== id)
-
-  // 204: se hizo, y no hay contenido que devolver
-  response.status(204).end()
+// borra de la base de datos a la persona con ese id
+app.delete('/api/persons/:id', (request, response, next) => {
+  Person.findByIdAndDelete(request.params.id)
+    .then(result => {
+      // 204: se hizo, y no hay contenido que devolver
+      response.status(204).end()
+    })
+    // si algo falla, el error se pasa al manejador de errores (ejercicio 3.16)
+    .catch(error => next(error))
 })
 
 // guarda en la base de datos una persona nueva con los datos que llegan en la petición
