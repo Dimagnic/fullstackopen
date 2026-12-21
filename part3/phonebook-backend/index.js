@@ -74,6 +74,18 @@ app.delete('/api/persons/:id', (request, response) => {
 app.post('/api/persons', (request, response) => {
   const body = request.body
 
+  // falta el nombre o el número: se rechaza la petición
+  if (!body.name || !body.number) {
+    return response.status(400).json({ error: 'name or number missing' })
+  }
+
+  // true si ya hay alguien con ese mismo nombre
+  const alreadyExists = persons.some(person => person.name === body.name)
+
+  if (alreadyExists) {
+    return response.status(400).json({ error: 'name must be unique' })
+  }
+
   const person = {
     id: generateId(),
     name: body.name,
