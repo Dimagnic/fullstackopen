@@ -1,6 +1,10 @@
 const express = require('express')
 const morgan = require('morgan')
+const cors = require('cors')
 const app = express()
+
+// permite que el frontend, que corre en otro puerto, le hable a este servidor
+app.use(cors())
 
 // permite leer el JSON que llega en las peticiones (queda en request.body)
 app.use(express.json())
