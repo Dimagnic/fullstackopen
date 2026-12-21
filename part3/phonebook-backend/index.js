@@ -71,7 +71,7 @@ app.delete('/api/persons/:id', (request, response, next) => {
 })
 
 // guarda en la base de datos una persona nueva con los datos que llegan en la petición
-app.post('/api/persons', (request, response) => {
+app.post('/api/persons', (request, response, next) => {
   const body = request.body
 
   // falta el nombre o el número: se rechaza la petición
@@ -85,10 +85,13 @@ app.post('/api/persons', (request, response) => {
     number: body.number,
   })
 
-  // responde la persona guardada, ya con su id
-  person.save().then(savedPerson => {
-    response.json(savedPerson)
-  })
+  person.save()
+    .then(savedPerson => {
+      // responde la persona guardada, ya con su id
+      response.json(savedPerson)
+    })
+    // si no cumple las reglas del schema, el error se pasa al manejador de errores
+    .catch(error => next(error))
 })
 
 // cambia el nombre y el número de la persona con ese id
@@ -128,6 +131,11 @@ const errorHandler = (error, request, response, next) => {
   // el id no tiene el formato que usa MongoDB
   if (error.name === 'CastError') {
     return response.status(400).send({ error: 'malformatted id' })
+  }
+
+  // los datos no cumplen las reglas del schema
+  if (error.name === 'ValidationError') {
+    return response.status(400).json({ error: error.message })
   }
 
   // cualquier otro error se le deja al manejador de Express

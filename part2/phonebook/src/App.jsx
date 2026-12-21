@@ -162,6 +162,10 @@ const App = () => {
         setNewName('')
         setNewNumber('')
       })
+      .catch(error => {
+        // el servidor rechazó a la persona: se muestra en rojo el mensaje que mandó
+        showMessage(error.response.data.error, 'error')
+      })
   }
 
   const deletePerson = (person) => {

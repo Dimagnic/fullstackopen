@@ -19,9 +19,14 @@ mongoose.connect(url)
     console.log('error connecting to MongoDB:', error.message)
   })
 
-// la forma que tiene cada persona en la base de datos
+// la forma que tiene cada persona en la base de datos, con sus reglas
 const personSchema = new mongoose.Schema({
-  name: String,
+  // el nombre es obligatorio y debe tener al menos 3 caracteres
+  name: {
+    type: String,
+    minLength: 3,
+    required: true,
+  },
   number: String,
 })
 
