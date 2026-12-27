@@ -38,7 +38,12 @@ test('all blogs are returned', async () => {
   const response = await api.get('/api/blogs')
   assert.strictEqual(response.body.length, initialBlogs.length)
 })
-
+test('blogs have id property', async () => {
+  const response = await api.get('/api/blogs')
+  const blog = response.body[0]
+  assert.ok(blog.id)
+  assert.strictEqual(blog._id, undefined)
+})
 after(async () => {
   await mongoose.connection.close()
 })
