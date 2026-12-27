@@ -84,3 +84,18 @@ test('likes defaults to 0 if missing', async () => {
 
   assert.strictEqual(response.body.likes, 0)
 })
+
+test('blog without title or url is not added', async () => {
+  await api
+    .post('/api/blogs')
+    .send({ author: 'Nicolas', url: 'https://ejemplo.com/x' })
+    .expect(400)
+
+  await api
+    .post('/api/blogs')
+    .send({ title: 'Sin url', author: 'Nicolas' })
+    .expect(400)
+
+  const response = await api.get('/api/blogs')
+  assert.strictEqual(response.body.length, initialBlogs.length)
+})
