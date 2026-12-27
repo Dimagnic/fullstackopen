@@ -38,12 +38,35 @@ test('all blogs are returned', async () => {
   const response = await api.get('/api/blogs')
   assert.strictEqual(response.body.length, initialBlogs.length)
 })
+
 test('blogs have id property', async () => {
   const response = await api.get('/api/blogs')
   const blog = response.body[0]
   assert.ok(blog.id)
   assert.strictEqual(blog._id, undefined)
 })
+
+test('a valid blog can be added', async () => {
+  const newBlog = {
+    title: 'First class tests',
+    author: 'Robert C. Martin',
+    url: 'http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.htmll',
+    likes: 10
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+    .expect('Content-Type', /application\/json/)
+
+  const response = await api.get('/api/blogs')
+  assert.strictEqual(response.body.length, initialBlogs.length + 1)
+
+  const titles = response.body.map(b => b.title)
+  assert.ok(titles.includes('First class tests'))
+})
+
 after(async () => {
   await mongoose.connection.close()
 })
