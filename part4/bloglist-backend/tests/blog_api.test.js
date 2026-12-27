@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -25,6 +26,8 @@ const initialBlogs = [
 beforeEach(async () => {
   await Blog.deleteMany({})
   await Blog.insertMany(initialBlogs)
+  await User.deleteMany({})
+  await new User({ username: 'tester', name: 'Tester', passwordHash: 'x' }).save()
 })
 
 test('blogs are returned as json', async () => {
@@ -126,3 +129,4 @@ test('a blog can be updated', async () => {
 
   assert.strictEqual(response.body.likes, blogToUpdate.likes + 1)
 })
+
