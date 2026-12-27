@@ -70,3 +70,17 @@ test('a valid blog can be added', async () => {
 after(async () => {
   await mongoose.connection.close()
 })
+test('likes defaults to 0 if missing', async () => {
+  const newBlog = {
+    title: 'Blog sin likes',
+    author: 'Nicolas',
+    url: 'https://ejemplo.com/sin-likes'
+  }
+
+  const response = await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(201)
+
+  assert.strictEqual(response.body.likes, 0)
+})
