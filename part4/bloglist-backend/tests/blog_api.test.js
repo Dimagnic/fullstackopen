@@ -114,3 +114,15 @@ test('a blog can be deleted', async () => {
   const titles = blogsAtEnd.body.map(b => b.title)
   assert.ok(!titles.includes(blogToDelete.title))
 })
+
+test('a blog can be updated', async () => {
+  const blogsAtStart = await api.get('/api/blogs')
+  const blogToUpdate = blogsAtStart.body[0]
+
+  const response = await api
+    .put(`/api/blogs/${blogToUpdate.id}`)
+    .send({ ...blogToUpdate, likes: blogToUpdate.likes + 1 })
+    .expect(200)
+
+  assert.strictEqual(response.body.likes, blogToUpdate.likes + 1)
+})
