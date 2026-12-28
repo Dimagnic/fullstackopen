@@ -2,6 +2,7 @@ const { test, after, beforeEach } = require('node:test')
 const assert = require('node:assert')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
+const bcrypt = require('bcrypt')
 const app = require('../app')
 const Blog = require('../models/blog')
 const User = require('../models/user')
@@ -23,11 +24,19 @@ const initialBlogs = [
   }
 ]
 
+let token
+
 beforeEach(async () => {
   await Blog.deleteMany({})
-  await Blog.insertMany(initialBlogs)
   await User.deleteMany({})
-  await new User({ username: 'tester', name: 'Tester', passwordHash: 'x' }).save()
+
+  const passwordHash = await bcrypt.hash('secreto', 10)
+  const user = await new User({ username: 'tester', name: 'Tester', passwordHash }).save()
+
+  await Blog.insertMany(initialBlogs.map(blog => ({ ...blog, user: user._id })))
+
+  const login = await api.post('/api/login').send({ username: 'tester', password: 'secreto' })
+  token = login.body.token
 })
 
 test('blogs are returned as json', async () => {
@@ -59,6 +68,7 @@ test('a valid blog can be added', async () => {
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
     .expect('Content-Type', /application\/json/)
@@ -70,9 +80,22 @@ test('a valid blog can be added', async () => {
   assert.ok(titles.includes('First class tests'))
 })
 
-after(async () => {
-  await mongoose.connection.close()
+test('adding a blog fails with 401 if token is missing', async () => {
+  const newBlog = {
+    title: 'Sin token',
+    author: 'Nadie',
+    url: 'https://ejemplo.com/sin-token'
+  }
+
+  await api
+    .post('/api/blogs')
+    .send(newBlog)
+    .expect(401)
+
+  const response = await api.get('/api/blogs')
+  assert.strictEqual(response.body.length, initialBlogs.length)
 })
+
 test('likes defaults to 0 if missing', async () => {
   const newBlog = {
     title: 'Blog sin likes',
@@ -82,6 +105,7 @@ test('likes defaults to 0 if missing', async () => {
 
   const response = await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
 
@@ -91,11 +115,13 @@ test('likes defaults to 0 if missing', async () => {
 test('blog without title or url is not added', async () => {
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send({ author: 'Nicolas', url: 'https://ejemplo.com/x' })
     .expect(400)
 
   await api
     .post('/api/blogs')
+    .set('Authorization', `Bearer ${token}`)
     .send({ title: 'Sin url', author: 'Nicolas' })
     .expect(400)
 
@@ -103,12 +129,13 @@ test('blog without title or url is not added', async () => {
   assert.strictEqual(response.body.length, initialBlogs.length)
 })
 
-test('a blog can be deleted', async () => {
+test('a blog can be deleted by its creator', async () => {
   const blogsAtStart = await api.get('/api/blogs')
   const blogToDelete = blogsAtStart.body[0]
 
   await api
     .delete(`/api/blogs/${blogToDelete.id}`)
+    .set('Authorization', `Bearer ${token}`)
     .expect(204)
 
   const blogsAtEnd = await api.get('/api/blogs')
@@ -124,9 +151,12 @@ test('a blog can be updated', async () => {
 
   const response = await api
     .put(`/api/blogs/${blogToUpdate.id}`)
-    .send({ ...blogToUpdate, likes: blogToUpdate.likes + 1 })
+    .send({ likes: blogToUpdate.likes + 1 })
     .expect(200)
 
   assert.strictEqual(response.body.likes, blogToUpdate.likes + 1)
 })
 
+after(async () => {
+  await mongoose.connection.close()
+})
